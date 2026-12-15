@@ -163,6 +163,8 @@ emulator-core/src/main/cpp/xenia/recent.toml
 # templates (config.h.in / SnappyConfig.cmake.in) -- they are required build
 # inputs, and ignoring the whole cmake/ dir dropped them from history, breaking
 # fresh checkouts/worktrees.
+/emulator-core/src/main/cpp/xenia/third_party/snappy/build.ninja
+/emulator-core/src/main/cpp/xenia/third_party/zlib-ng/build.ninja
 /emulator-core/src/main/cpp/xenia/third_party/snappy/cmake/*
 !/emulator-core/src/main/cpp/xenia/third_party/snappy/cmake/config.h.in
 !/emulator-core/src/main/cpp/xenia/third_party/snappy/cmake/SnappyConfig.cmake.in
