@@ -544,4 +544,50 @@ if (Test-Path $NetAdapterSrc) {
   $Passed++
 }
 
+# v0.5.5: HostTransport 64-bit native socket sentinel & GoW3 Netplay contracts.
+$HostAcceptSrc = Join-Path $TestDir "host_transport_accept_test.cc"
+if (Test-Path $HostAcceptSrc) {
+  $HostAcceptExe = Join-Path $BuildDir "host_transport_accept_test.exe"
+  $HostAcceptStubs = Join-Path $TestDir "stubs_host_transport"
+  & $Compiler "-I" $HostAcceptStubs @CommonFlags "-Werror" `
+    $HostAcceptSrc -o $HostAcceptExe
+  if ($LASTEXITCODE -ne 0) { throw "Compile failed for host_transport_accept_test" }
+  & $HostAcceptExe $Cpp
+  if ($LASTEXITCODE -ne 0) { throw "Test failed: host_transport_accept_test" }
+  $Passed++
+}
+
+# v0.5.6: Persistent POSIX worker pool for JNI calls originating on guest fibers.
+$JniPoolSrc = Join-Path $TestDir "jni_worker_pool_test.cc"
+if (Test-Path $JniPoolSrc) {
+  $JniPoolExe = Join-Path $BuildDir "jni_worker_pool_test.exe"
+  & $Compiler @CommonFlags "-Werror" "-pthread" $JniPoolSrc -o $JniPoolExe
+  if ($LASTEXITCODE -ne 0) { throw "Compile failed for jni_worker_pool_test" }
+  & $JniPoolExe
+  if ($LASTEXITCODE -ne 0) { throw "Test failed: jni_worker_pool_test" }
+  $Passed++
+}
+
+# v0.5.6: XamLoaderLaunchTitle target resolution (XLAUNCH_KEYWORD_DEFAULT_APP "" vs DASH).
+$XamLoaderSrc = Join-Path $TestDir "xam_loader_util_test.cc"
+if (Test-Path $XamLoaderSrc) {
+  $XamLoaderExe = Join-Path $BuildDir "xam_loader_util_test.exe"
+  & $Compiler @CommonFlags "-Werror" $XamLoaderSrc -o $XamLoaderExe
+  if ($LASTEXITCODE -ne 0) { throw "Compile failed for xam_loader_util_test" }
+  & $XamLoaderExe
+  if ($LASTEXITCODE -ne 0) { throw "Test failed: xam_loader_util_test" }
+  $Passed++
+}
+
+# v0.5.6: XStorage backend compatibility filtering (RDR TU0 vs 2014 TMS archive).
+$XStorageCompatSrc = Join-Path $TestDir "xstorage_compat_test.cc"
+if (Test-Path $XStorageCompatSrc) {
+  $XStorageCompatExe = Join-Path $BuildDir "xstorage_compat_test.exe"
+  & $Compiler @CommonFlags "-Werror" $XStorageCompatSrc -o $XStorageCompatExe
+  if ($LASTEXITCODE -ne 0) { throw "Compile failed for xstorage_compat_test" }
+  & $XStorageCompatExe
+  if ($LASTEXITCODE -ne 0) { throw "Test failed: xstorage_compat_test" }
+  $Passed++
+}
+
 Write-Output "test-native-logic.ps1: PASS ($Passed suite(s) passed on Windows host via $Compiler)"

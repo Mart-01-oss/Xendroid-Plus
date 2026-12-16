@@ -72,6 +72,7 @@
 #include "xenia/kernel/util/network_adapter_manager_android.h"
 #include "xenia/kernel/xam/achievement_manager.h"
 #include "xenia/kernel/xam/ui/disc_swap_ui.h"
+#include "xenia/kernel/xam/xam_loader_util.h"
 #include "xenia/kernel/xam/xam_module.h"
 #include "xenia/kernel/xam/xdbf/spa_info.h"
 #include "xenia/kernel/xbdm/xbdm_module.h"
@@ -478,6 +479,8 @@ X_STATUS Emulator::Setup(
   if (input_driver_factory) {
     input_driver_factory_ = input_driver_factory;
   }
+
+  kernel::net::NatTraversalService::Instance().PrepareForLaunch();
 
   // Initialize clock.
   // 360 uses a 50MHz clock.
@@ -3097,7 +3100,10 @@ void Emulator::RelaunchTitle(const std::string& host_path,
   if (xam_new) {
     auto& ld = xam_new->loader_data();
     ld.host_path =
-        host_path.empty() ? xe::path_to_utf8(command_line_) : host_path;
+        host_path.empty()
+            ? xe::path_to_utf8(last_launch_path_.empty() ? command_line_
+                                                         : last_launch_path_)
+            : host_path;
     ld.launch_flags = launch_flags;
     ld.launch_data = std::move(launch_data);
     ld.launch_data_present = !ld.launch_data.empty();
@@ -3107,14 +3113,14 @@ void Emulator::RelaunchTitle(const std::string& host_path,
   cvars::launch_module = launch_module;
 
 #if XE_PLATFORM_xendroid
-  // For the same-disc-new-module case (SCDA SC4_Offline.xex) the requested
-  // module name is folded into host_path's filename and launch_module arrives
-  // empty (xam_info.cc:322-326). Derive the basename so FindLaunchModule (run
-  // by LaunchPath -> the disc Launch* overload) can resolve the sibling off the
-  // re-mounted disc. Real-path mode re-opens the title from last_launch_path_
-  // (stashed by LaunchPath at boot), so this matches the boot flow.
-  if (cvars::launch_module.empty() && !host_path.empty()) {
-    cvars::launch_module = xe::path_to_utf8(xe::to_path(host_path).filename());
+  // Derive `cvars::launch_module` only for direct `.xex` targets (never from
+  // container filenames like `.iso` or `.zar`, which use `default.xex` unless
+  // an explicit module was supplied).
+  const std::string derived =
+      kernel::xam::DeriveRelaunchModuleFromHostPath(cvars::launch_module,
+                                                    host_path);
+  if (cvars::launch_module.empty() && !derived.empty()) {
+    cvars::launch_module = derived;
     XELOGI("RelaunchTitle: derived launch_module='{}' from host_path basename",
            cvars::launch_module);
   }
@@ -3356,6 +3362,21 @@ void Emulator::MountStandardDrives(uint32_t cache_title_id) {
         fs->RegisterSymbolicLink("DEVKIT:", "\\DEVKIT");
         fs->RegisterSymbolicLink("e:", "\\DEVKIT");
       }
+    }
+  }
+
+  if (!fs->ResolvePath("\\XSTORAGE")) {
+    const auto xstorage_root = storage_root_ / "xstorage";
+    std::error_code xstorage_ec;
+    std::filesystem::create_directories(xstorage_root, xstorage_ec);
+    auto xstorage_device = std::make_unique<xe::vfs::HostPathDevice>(
+        "\\XSTORAGE", xstorage_root, false);
+    if (!xstorage_device->Initialize()) {
+      XELOGW("Unable to scan XSTORAGE path: {}", xstorage_root.string());
+    } else if (!fs->RegisterDevice(std::move(xstorage_device))) {
+      XELOGW("Unable to register XSTORAGE device");
+    } else {
+      fs->RegisterSymbolicLink("XSTORAGE:", "\\XSTORAGE\\");
     }
   }
 }

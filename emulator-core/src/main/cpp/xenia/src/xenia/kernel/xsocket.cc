@@ -207,7 +207,7 @@ int XSocket::Close() {
   CancelOverlappedIO(X_WSA_ERROR::X_WSAESHUTDOWN);
 
   if (type_ == X_SOCK_DGRAM) {
-    if (native_handle() != X_INVALID_SOCKET) {
+    if (IsValidNativeSocket(native_handle())) {
       systemlink::RelayUnregisterSocket(native_handle());
     }
     if (host_bound_port_ != 0) {
@@ -485,8 +485,9 @@ int XSocket::Connect(const XSOCKADDR_IN* name, int name_len) {
     return X_SOCKET_ERROR;
   }
 
-  if (!name->address_ip.s_addr) {
-    XWSASetLastError(X_WSA_ERROR::X_WSAEADDRNOTAVAIL);
+  if (!name || !name->address_ip.s_addr) {
+    XWSASetLastError(!name ? X_WSA_ERROR::X_WSAEFAULT
+                          : X_WSA_ERROR::X_WSAEADDRNOTAVAIL);
     return X_SOCKET_ERROR;
   }
 
@@ -528,6 +529,10 @@ int XSocket::Connect(const XSOCKADDR_IN* name, int name_len) {
 }
 
 int XSocket::Bind(const XSOCKADDR_IN* name, int name_len) {
+  if (!name) {
+    XWSASetLastError(X_WSA_ERROR::X_WSAEFAULT);
+    return X_SOCKET_ERROR;
+  }
   const uint16_t original_port = name->address_port.get();
   if (type_ == X_SOCK_DGRAM && IsReservedDatagramPort(original_port)) {
     XWSASetLastError(X_WSA_ERROR::X_WSAEADDRINUSE);
@@ -590,7 +595,7 @@ int XSocket::Bind(const XSOCKADDR_IN* name, int name_len) {
 
   if (type_ == X_SOCK_DGRAM && host_bound_port_ != 0) {
     systemlink::P2pRegisterSocket(host_bound_port_);
-    if (systemlink::RelayActive() && native_handle() != X_INVALID_SOCKET) {
+    if (systemlink::RelayActive() && IsValidNativeSocket(native_handle())) {
       systemlink::RelayRegisterSocket(native_handle(), host_bound_port_);
     }
   }
@@ -628,7 +633,7 @@ void XSocket::BindImplicitly() {
     bound_ = true;
     if (type_ == X_SOCK_DGRAM && host_bound_port_ != 0) {
       systemlink::P2pRegisterSocket(host_bound_port_);
-      if (systemlink::RelayActive() && native_handle() != X_INVALID_SOCKET) {
+      if (systemlink::RelayActive() && IsValidNativeSocket(native_handle())) {
         systemlink::RelayRegisterSocket(native_handle(), host_bound_port_);
       }
     }
@@ -878,6 +883,9 @@ int XSocket::RecvFrom(uint8_t* buf, uint32_t buf_len, uint32_t flags,
 
 void XSocket::MaybeSendHolePunch(uint32_t dst_ipv4_host,
                                  uint16_t dst_host_port) {
+  if (!IsValidNativeSocket(native_handle())) {
+    return;
+  }
   const uint64_t key =
       (static_cast<uint64_t>(dst_ipv4_host) << 16) | dst_host_port;
   {
