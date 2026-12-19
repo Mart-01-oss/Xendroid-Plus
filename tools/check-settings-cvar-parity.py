@@ -50,8 +50,8 @@ DOCUMENTED_UX_DIVERGENCES: dict[str, tuple[str, str, str, str]] = {
     "Vulkan|vulkan_log_debug_messages": ("b", "false", "bool", "true"),
     # SettingsSchema.kt:183: "" means unset/bilinear (matches default_config.toml:87).
     "Display|postprocess_scaling_and_sharpening": ("l", "", "string", "bilinear"),
-    # SettingsSchema.kt:195: "" means unset/none (matches default_config.toml:63).
-    "Display|postprocess_antialiasing": ("l", "", "string", "none"),
+    # SettingsSchema.kt:195: "none" means off/none (matches default_config.toml:63).
+    "Display|postprocess_antialiasing": ("l", "none", "string", "none"),
 }
 
 # Critical Wave 7 default_config.toml <-> C++ parity contracts.
