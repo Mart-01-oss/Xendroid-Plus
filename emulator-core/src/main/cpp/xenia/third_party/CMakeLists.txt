@@ -114,6 +114,9 @@ target_include_directories(dxbc PUBLIC dxbc)
 # ==============================================================================
 # discord-rpc
 # ==============================================================================
+# XenDroid (Android): no Android target uses Discord rich presence (the JNI app
+# doesn't link xenia-app-discord or call discord-rpc), so don't build it there.
+if(NOT ANDROID)
 add_library(discord-rpc STATIC
   discord-rpc/src/connection.h
   discord-rpc/src/discord_rpc.cpp
@@ -146,6 +149,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     discord-rpc/src/discord_register_linux.cpp
   )
 endif()
+endif()  # NOT ANDROID
 
 # ==============================================================================
 # fmt
@@ -185,7 +189,13 @@ if(WIN32 AND CMAKE_CROSSCOMPILING AND XE_TARGET_AARCH64
   set(_xe_use_host_shader_cc TRUE)
 endif()
 
-if(NOT _xe_use_host_shader_cc)
+# XenDroid (Android): the arm64 NDK cross-build can't run the in-tree host
+# shader compiler (xenia-shader-cc), and Android's shaders are generated at
+# configure time by gen_android_spirv.py with the host glslangValidator /
+# spirv-opt / spirv-dis. Only glslang-spirv (defined above) is linked into
+# libe.so, so skip building SPIRV-Tools and the full glslang frontend on
+# Android.
+if(NOT ANDROID AND NOT _xe_use_host_shader_cc)
 
 # ==============================================================================
 # SPIRV-Headers + SPIRV-Tools (host: SPIR-V optimization + disassembly
@@ -270,7 +280,7 @@ if(NOT WIN32)
   endif()
 endif()
 
-endif()  # NOT _xe_use_host_shader_cc (SPIRV-Tools + glslang block)
+endif()  # NOT ANDROID AND NOT _xe_use_host_shader_cc (SPIRV-Tools + glslang block)
 
 # ==============================================================================
 # SPIRV-Cross (Apple only — used at runtime by xenia-gpu-metal for SPIR-V → MSL
@@ -402,7 +412,9 @@ endif()
 # xenia-shader-cc (build-time host tool: GLSL/XeSL -> SPIR-V -> .h, and on
 # Apple, XeSL -> MSL metallib -> .h via xcrun metal)
 # ==============================================================================
-if(NOT _xe_use_host_shader_cc)
+# XenDroid (Android): Android uses host Python + system glslang tools instead
+# of the in-tree host tool.
+if(NOT ANDROID AND NOT _xe_use_host_shader_cc)
 
 add_executable(xenia-shader-cc ${PROJECT_SOURCE_DIR}/tools/build/shader_cc.cc)
 target_link_libraries(xenia-shader-cc PRIVATE glslang SPIRV-Tools-static)
@@ -419,7 +431,7 @@ if(MSVC)
   target_compile_options(xenia-shader-cc PRIVATE /EHsc)
 endif()
 
-else()  # _xe_use_host_shader_cc: x64→ARM64 cross-compile, use native build's binary
+elseif(NOT ANDROID)  # _xe_use_host_shader_cc: x64→ARM64 cross-compile, use native build's binary
 
 # Native x64 build lives at <repo>/build/ (xenia-build.py: get_build_dir(None)).
 set(_xe_host_shader_cc_dir "${CMAKE_SOURCE_DIR}/build/host_tools")
@@ -727,6 +739,10 @@ endif()
 # ==============================================================================
 # SDL3
 # ==============================================================================
+# XenDroid (Android): no Android target links SDL3 (audio/input use
+# AAudio/OpenSLES/Android HID instead; xenia-apu-sdl/xenia-hid-sdl/
+# xenia-helper-sdl are not built there), so skip configuring and building it.
+if(NOT ANDROID)
 # Build SDL3 from source on every platform using upstream's own CMake. Xenia
 # drives windowing/rendering/GPU directly, so the SDL subsystems we don't
 # consume are switched off. Only audio + joystick/gamepad/haptic + events are
@@ -820,6 +836,7 @@ if(MSVC)
     endif()
   endforeach()
 endif()
+endif()  # NOT ANDROID (SDL3)
 
 # ==============================================================================
 # FFmpeg — upstream source lives in the FFmpeg submodule; xenia's static

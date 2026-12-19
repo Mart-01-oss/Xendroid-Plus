@@ -55,8 +55,14 @@ if(APPLE)
   add_subdirectory(ui/metal)
 endif()
 add_subdirectory(vfs)
-add_subdirectory(debug/ui)
-add_subdirectory(app/discord)
+# XenDroid (Android): debug UI, Discord presence and the keyboard HID driver
+# are only linked by the desktop xenia-app target (which src/xenia/app returns
+# early for on Android), so don't build them there.
+if(NOT ANDROID)
+  add_subdirectory(debug/ui)
+  add_subdirectory(app/discord)
+  add_subdirectory(hid/keyboard)
+endif()
 add_subdirectory(app)
 
 if(WIN32)
@@ -65,4 +71,3 @@ if(WIN32)
   add_subdirectory(gpu/d3d12)
   add_subdirectory(ui/d3d12)
 endif()
-add_subdirectory(hid/keyboard)
