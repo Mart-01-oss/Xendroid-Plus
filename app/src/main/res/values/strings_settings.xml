@@ -101,6 +101,7 @@
     <string name="xd_opt_console_retail">Retail</string>
     <string name="xd_opt_console_devkit">Development kit</string>
     <string name="xd_opt_console_testkit">Test kit</string>
+    <string name="xd_opt_log_off">Off</string>
     <string name="xd_opt_log_error">Error</string>
     <string name="xd_opt_log_warning">Warning</string>
     <string name="xd_opt_log_info">Info</string>
@@ -252,7 +253,7 @@
     <string name="st_t_console_use_50hz_mode">50 Hz mode</string>
     <string name="st_d_console_use_50hz_mode">Runs PAL games in 50Hz (PAL-50) mode instead of 60Hz.</string>
     <string name="st_t_logging_log_level">Log level</string>
-    <string name="st_d_logging_log_level">Maximum log verbosity: 0 errors, 1 warnings, 2 info, 3 debug.</string>
+    <string name="st_d_logging_log_level">Maximum log verbosity: -1 off, 0 error, 1 warning, 2 info, 3 debug.</string>
     <string name="st_t_logging_log_mask">Log filter</string>
     <string name="st_d_logging_log_mask">Which subsystems write to the log: everything, only one (GPU, audio, kernel or CPU), or all but one. Lines with no subsystem always stay; takes effect at the next start.</string>
     <string name="st_t_display_show_debug_overlay">Debug overlay</string>

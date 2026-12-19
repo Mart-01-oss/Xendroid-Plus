@@ -338,8 +338,8 @@ object SettingsSchema {
 
         SettingsCategory("Logging", listOf(
             b("Logging", "log_string_format_kernel_calls", "Log string-format kernel calls", false),
-            l("Logging", "log_level", "Log level", "2",
-                "0" to "error", "1" to "warning", "2" to "info", "3" to "debug"),
+            l("Logging", "log_level", "Log level", "-1",
+                "-1" to "off", "0" to "error", "1" to "warning", "2" to "info", "3" to "debug"),
             // 15i: Xenia's log_mask turns categories off (kernel 1, audio 2, CPU 4, GPU 8); lines
             // with no category always stay. "Only X" keeps one subsystem's lines.
             l("Logging", "log_mask", "Log filter", "0",

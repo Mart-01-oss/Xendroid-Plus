@@ -854,7 +854,7 @@ static const std::pair<std::string,entries> gen_list[]={
         {"Vulkan|vulkan_debug_utils_messenger_severity",{"error@0","warning@1","info@2","verbose@3"}},
 
         {"Kernel|kernel_display_gamma_type",{"linear@0","sRGB(CRT)@1","BT.709(HDTV)@2",/*kernel_display_gamma_power@3*/}},
-        {"Logging|log_level",{"error@0","warning@1","info@2","debug@3",}},
+        {"Logging|log_level",{"off@-1","error@0","warning@1","info@2","debug@3",}},
         /*
                                                   	#  0 = PAL-60 Component (SD)
                                                   	#  1 = Unused

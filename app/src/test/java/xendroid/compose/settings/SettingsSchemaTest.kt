@@ -116,6 +116,13 @@ class SettingsSchemaTest {
         assertEquals(listOf("Vulkan|vulkan_lib_path", "Logging|dump_session_logs"), actions)
     }
 
+    @Test fun log_level_offers_off_alongside_the_four_levels() {
+        val lc = SettingsSchema.byKey["Logging|log_level"] as Setting.ListChoice
+        assertEquals(listOf("-1", "0", "1", "2", "3"), lc.options.map { it.value })
+        assertEquals(listOf("off", "error", "warning", "info", "debug"), lc.options.map { it.label })
+        assertEquals("-1", lc.default)
+    }
+
     @Test fun list_defaults_are_empty_or_a_member_of_options() {
         all.filterIsInstance<Setting.ListChoice>().forEach { lc ->
             if (lc.default.isNotEmpty()) {

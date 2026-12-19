@@ -101,6 +101,7 @@
     <string name="xd_opt_console_retail">Varejo</string>
     <string name="xd_opt_console_devkit">Kit de desenvolvimento</string>
     <string name="xd_opt_console_testkit">Kit de teste</string>
+    <string name="xd_opt_log_off">Desligado</string>
     <string name="xd_opt_log_error">Erro</string>
     <string name="xd_opt_log_warning">Aviso</string>
     <string name="xd_opt_log_info">Info</string>
@@ -252,7 +253,7 @@
     <string name="st_t_console_use_50hz_mode">Modo 50 Hz</string>
     <string name="st_d_console_use_50hz_mode">Informa aos jogos uma TV de 50 Hz (PAL).</string>
     <string name="st_t_logging_log_level">Nível de log</string>
-    <string name="st_d_logging_log_level">Quanto o emulador escreve no xe.log.</string>
+    <string name="st_d_logging_log_level">Nível máximo de log: -1 desligado, 0 erro, 1 aviso, 2 info, 3 depuração.</string>
     <string name="st_t_logging_log_mask">Filtro de log</string>
     <string name="st_d_logging_log_mask">Mantém no log só as linhas de um subsistema.</string>
     <string name="st_t_display_show_debug_overlay">Sobreposição de depuração</string>

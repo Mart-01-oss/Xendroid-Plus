@@ -354,7 +354,8 @@ fun optionText(context: Context, s: Setting.ListChoice, value: String, english: 
             "-1" -> t(R.string.xd_opt_console_retail); "0" -> t(R.string.xd_opt_console_devkit); "1" -> t(R.string.xd_opt_console_testkit); else -> english
         }
         "Logging|log_level" -> when (value) {
-            "0" -> t(R.string.xd_opt_log_error); "1" -> t(R.string.xd_opt_log_warning); "2" -> t(R.string.xd_opt_log_info); "3" -> t(R.string.xd_opt_log_debug); else -> english
+            "-1" -> t(R.string.xd_opt_log_off); "0" -> t(R.string.xd_opt_log_error); "1" -> t(R.string.xd_opt_log_warning)
+            "2" -> t(R.string.xd_opt_log_info); "3" -> t(R.string.xd_opt_log_debug); else -> english
         }
         "Logging|log_mask" -> when (value) {
             "0" -> t(R.string.xd_opt_mask_all); "7" -> t(R.string.xd_opt_mask_gpu); "13" -> t(R.string.xd_opt_mask_audio)
